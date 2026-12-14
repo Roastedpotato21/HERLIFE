@@ -16,11 +16,12 @@ export function WelcomePage() {
   const handleGoogleSignIn = async () => {
     setError(null);
     setIsSigningIn(true);
+
     try {
       await authService.signInWithGoogle();
-      // OAuth redirect will handle navigation
     } catch (err) {
-      setError('Could not sign in. Please try again.');
+      console.error('[HERLIFE Google Login Error]:', err);
+      setError(err instanceof Error ? err.message : String(err));
       setIsSigningIn(false);
     }
   };
@@ -112,6 +113,7 @@ export function WelcomePage() {
 
           {/* Google Sign In */}
           <GlassButton
+            type="button"
             variant="primary"
             size="lg"
             fullWidth
