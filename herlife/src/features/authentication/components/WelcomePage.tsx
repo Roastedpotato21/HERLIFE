@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
@@ -16,9 +17,9 @@ export function WelcomePage() {
   const handleGoogleSignIn = async () => {
     setError(null);
     setIsSigningIn(true);
+
     try {
       await authService.signInWithGoogle();
-      // OAuth redirect will handle navigation
     } catch (err) {
       setError('Could not sign in. Please try again.');
       setIsSigningIn(false);
@@ -27,8 +28,7 @@ export function WelcomePage() {
 
   const handleGuestMode = () => {
     setGuest();
-    const onboarded = localStorage.getItem('herlife_onboarded') === 'true';
-    navigate(onboarded ? '/app' : '/onboarding');
+    navigate('/onboarding');
   };
 
   return (
@@ -38,10 +38,12 @@ export function WelcomePage() {
         className="absolute top-0 right-0 w-72 h-72 rounded-full opacity-25 blur-3xl pointer-events-none"
         style={{ background: 'radial-gradient(circle, #F8A8CC, #D84080)' }}
       />
+
       <div
         className="absolute bottom-20 left-0 w-56 h-56 rounded-full opacity-20 blur-3xl pointer-events-none"
         style={{ background: 'radial-gradient(circle, #FCD4E6, #B01050)' }}
       />
+
       <div
         className="absolute top-1/3 left-1/4 w-48 h-48 rounded-full opacity-10 blur-2xl pointer-events-none"
         style={{ background: 'radial-gradient(circle, #780830, #4B0F1E)' }}
@@ -49,7 +51,6 @@ export function WelcomePage() {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative z-10">
-
         {/* Logo */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
