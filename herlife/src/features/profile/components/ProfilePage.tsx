@@ -39,6 +39,7 @@ export function ProfilePage() {
   const [activeTab, setActiveTab] = useState<Tab>('profile');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [name, setName] = useState(localStorage.getItem('herlife_name') || user?.user_metadata?.full_name || '');
   const [enabledModules, setEnabledModules] = useState<Set<string>>(
@@ -61,8 +62,14 @@ export function ProfilePage() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
-    navigate('/', { replace: true });
+    setSignOutError(null);
+    try {
+      await signOut();
+      navigate('/', { replace: true });
+    } catch (error) {
+      console.error('[HERLIFE] Could not sign out:', error);
+      setSignOutError(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const avatarLetter = name.charAt(0).toUpperCase() || '?';
@@ -251,11 +258,16 @@ export function ProfilePage() {
       </div>
 
       {/* Sign out confirm */}
-      <GlassModal isOpen={signOutOpen} onClose={() => setSignOutOpen(false)} title="Sign out?">
+      <GlassModal isOpen={signOutOpen} onClose={() => { setSignOutOpen(false); setSignOutError(null); }} title="Sign out?">
         <div className="flex flex-col gap-4">
           <p className="font-body text-sm text-muted-mauve">Your data is saved securely. You can sign back in anytime.</p>
+          {signOutError && (
+            <p role="alert" className="text-center text-sm text-emergency bg-emergency/10 rounded-card-sm px-4 py-3 font-body">
+              {signOutError}
+            </p>
+          )}
           <div className="flex gap-3">
-            <GlassButton variant="ghost" fullWidth onClick={() => setSignOutOpen(false)}>Cancel</GlassButton>
+            <GlassButton variant="ghost" fullWidth onClick={() => { setSignOutOpen(false); setSignOutError(null); }}>Cancel</GlassButton>
             <GlassButton variant="primary" fullWidth onClick={handleSignOut}>Sign out</GlassButton>
           </div>
         </div>
